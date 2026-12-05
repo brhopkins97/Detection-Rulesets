@@ -1,0 +1,29 @@
+name: YARA Lint
+
+on:
+  push:
+    paths:
+      - '**.yar'
+      - '**.yara'
+      - '.github/workflows/yara-lint.yml'
+  pull_request:
+    paths:
+      - '**.yar'
+      - '**.yara'
+
+jobs:
+  check-yara:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install YARA-X CLI
+        run: |
+          LATEST_TAG=$(curl -s https://api.github.com/repos/VirusTotal/yara-x/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
+          curl -sL "https://github.com/VirusTotal/yara-x/releases/download/${LATEST_TAG}/yara-x-${LATEST_TAG}-x86_64-unknown-linux-gnu.tar.gz" -o yara-x.tar.gz
+          tar -xzf yara-x.tar.gz
+          sudo mv yr /usr/local/bin/
+
+      - name: Validate YARA rules
+        run: yr check .
